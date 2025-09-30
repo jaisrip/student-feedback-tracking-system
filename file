@@ -1,0 +1,38 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct Feedback {
+    int sid; char course[20]; int rating; char comments[150];
+    struct Feedback *next;
+} Feedback;
+
+Feedback* add_feedback(Feedback *h,int sid,char *course,int rating,char *comments){
+    Feedback *n=malloc(sizeof(Feedback)); n->sid=sid; strcpy(n->course,course); n->rating=rating; strcpy(n->comments,comments); n->next=NULL;
+    if(!h) return n;
+    Feedback *t=h; while(t->next) t=t->next; t->next=n; return h;
+}
+void search_by_course(Feedback *h,char *course){
+    Feedback *t=h; while(t){ if(strcmp(t->course,course)==0) printf("SID:%d Rate:%d Comment:%s\n",t->sid,t->rating,t->comments); t=t->next; }
+}
+void search_by_student(Feedback *h,int sid){ Feedback *t=h; while(t){ if(t->sid==sid) printf("%s %d %s\n",t->course,t->rating,t->comments); t=t->next; } }
+float avg_rating_for_course(Feedback *h,char *course){
+    int cnt=0,sum=0; Feedback *t=h; while(t){ if(strcmp(t->course,course)==0){ cnt++; sum+=t->rating;} t=t->next; } return cnt? (float)sum/cnt:0;
+}
+void reverse_display(Feedback *h){ if(!h) return; reverse_display(h->next); printf("SID:%d Course:%s Rate:%d Comment:%s\n",h->sid,h->course,h->rating,h->comments); }
+Feedback* clone_feedback(Feedback *h){ if(!h) return NULL; Feedback *nh=NULL,*tail=NULL,*t=h; while(t){ Feedback *n=malloc(sizeof(Feedback)); *n=*t; n->next=NULL; if(!nh) nh=tail=n; else { tail->next=n; tail=n; } t=t->next; } return nh; }
+
+int main(){
+    Feedback *h=NULL; int ch;
+    while(1){
+        printf("\n1.Add 2.Search course 3.Search student 4.Avg course 5.Reverse 6.Clone 7.Exit\nChoice: "); if(scanf("%d",&ch)!=1) break;
+        if(ch==1){ int sid,rate; char course[20],comm[150]; printf("sid course rate comments: "); scanf("%d %19s %d %149s",&sid,course,&rate,comm); h = add_feedback(h,sid,course,rate,comm); }
+        else if(ch==2){ char course[20]; printf("course: "); scanf("%19s",course); search_by_course(h,course); }
+        else if(ch==3){ int sid; printf("sid: "); scanf("%d",&sid); search_by_student(h,sid); }
+        else if(ch==4){ char course[20]; printf("course: "); scanf("%19s",course); printf("Avg: %.2f\n", avg_rating_for_course(h,course)); }
+        else if(ch==5) reverse_display(h);
+        else if(ch==6){ Feedback *cl = clone_feedback(h); printf("Cloned:\n"); Feedback *t=cl; while(t){ printf("%d %s %d %s\n",t->sid,t->course,t->rating,t->comments); t=t->next; } while(cl){ Feedback *tmp=cl; cl=cl->next; free(tmp);} }
+        else break;
+    }
+    return 0;
+}
